@@ -1,0 +1,47 @@
+databases:
+  - name: keyflow-db
+    plan: free
+    databaseName: keyflow
+    user: keyflow
+
+services:
+  - type: web
+    name: keyflow-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: keyflow-db
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: MAIL_FROM
+        value: KeyFlow <no-reply@keyflow.app>
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
